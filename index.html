@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="StudyFlow — track subjects, study time, and goals in Kurdish, Arabic, and English." />
+  <meta name="theme-color" content="#0F766E" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="StudyFlow" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <title>StudyFlow</title>
+</head>
+<body>
+  <div class="app-bg" aria-hidden="true"></div>
+
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <h1 class="brand-name" data-i18n="appName">StudyFlow</h1>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" class="lang-btn" data-lang="ku" aria-pressed="false">کوردی</button>
+      <button type="button" class="lang-btn" data-lang="ar" aria-pressed="false">العربية</button>
+      <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <section class="overview" aria-labelledby="overview-title">
+      <div class="overview-text">
+        <p class="eyebrow" data-i18n="overallProgress">Overall progress</p>
+        <h2 id="overview-title" class="overview-pct"><span id="overallPct">0</span>%</h2>
+        <p class="overview-meta">
+          <span id="completedLessons">0</span>
+          <span data-i18n="of">of</span>
+          <span id="totalLessons">0</span>
+          <span data-i18n="lessonsDone">lessons done</span>
+        </p>
+      </div>
+      <div class="ring-wrap" aria-hidden="true">
+        <svg class="progress-ring" viewBox="0 0 120 120">
+          <circle class="ring-track" cx="60" cy="60" r="52" />
+          <circle class="ring-value" id="overallRing" cx="60" cy="60" r="52" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- Subjects -->
+    <section id="panel-subjects" class="panel is-active" role="tabpanel" aria-labelledby="tab-subjects">
+      <div class="panel-head">
+        <h2 data-i18n="subjects">Subjects</h2>
+        <button type="button" class="btn btn-primary btn-sm" id="btnAddSubject" data-i18n="addSubject">Add subject</button>
+      </div>
+      <ul id="subjectsList" class="subjects-list"></ul>
+      <p id="subjectsEmpty" class="empty-state" hidden data-i18n="noSubjects">No subjects yet. Add your first course to begin.</p>
+    </section>
+
+    <!-- Timer -->
+    <section id="panel-timer" class="panel" role="tabpanel" aria-labelledby="tab-timer" hidden>
+      <div class="panel-head">
+        <h2 data-i18n="studyTimer">Study timer</h2>
+      </div>
+
+      <label class="field">
+        <span data-i18n="selectSubject">Select subject</span>
+        <select id="timerSubject" class="input"></select>
+      </label>
+
+      <div class="timer-display" aria-live="polite">
+        <span id="timerDigits">00:00:00</span>
+      </div>
+
+      <div class="timer-actions">
+        <button type="button" class="btn btn-primary" id="btnTimerStart" data-i18n="start">Start</button>
+        <button type="button" class="btn btn-ghost" id="btnTimerPause" data-i18n="pause" disabled>Pause</button>
+        <button type="button" class="btn btn-ghost" id="btnTimerReset" data-i18n="reset">Reset</button>
+      </div>
+
+      <div class="log-block">
+        <h3 data-i18n="logMinutes">Log study minutes</h3>
+        <div class="log-row">
+          <input type="number" id="logMinutes" class="input" min="1" max="600" value="25" inputmode="numeric" />
+          <button type="button" class="btn btn-accent" id="btnLogMinutes" data-i18n="addTime">Add time</button>
+        </div>
+      </div>
+
+      <div class="totals-block">
+        <div class="stat">
+          <span class="stat-label" data-i18n="subjectTotal">Subject total</span>
+          <strong id="subjectStudyTotal">0m</strong>
+        </div>
+        <div class="stat">
+          <span class="stat-label" data-i18n="allTimeTotal">All-time total</span>
+          <strong id="allStudyTotal">0m</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Goals -->
+    <section id="panel-goals" class="panel" role="tabpanel" aria-labelledby="tab-goals" hidden>
+      <div class="panel-head">
+        <h2 data-i18n="goals">Goals</h2>
+      </div>
+
+      <article class="goal-card">
+        <div class="goal-card-top">
+          <h3 data-i18n="dailyGoal">Daily study goal</h3>
+          <label class="inline-edit">
+            <input type="number" id="dailyGoalInput" class="input input-sm" min="5" max="720" step="5" />
+            <span data-i18n="minutes">min</span>
+          </label>
+        </div>
+        <div class="bar-track" aria-hidden="true">
+          <div class="bar-fill" id="dailyBar"></div>
+        </div>
+        <p class="goal-meta">
+          <span id="dailyProgress">0</span>
+          <span data-i18n="of">of</span>
+          <span id="dailyTarget">60</span>
+          <span data-i18n="minutesToday">minutes today</span>
+        </p>
+      </article>
+
+      <article class="goal-card">
+        <div class="goal-card-top">
+          <h3 data-i18n="weeklyGoal">Weekly study goal</h3>
+          <label class="inline-edit">
+            <input type="number" id="weeklyGoalInput" class="input input-sm" min="30" max="5000" step="15" />
+            <span data-i18n="minutes">min</span>
+          </label>
+        </div>
+        <div class="bar-track" aria-hidden="true">
+          <div class="bar-fill" id="weeklyBar"></div>
+        </div>
+        <p class="goal-meta">
+          <span id="weeklyProgress">0</span>
+          <span data-i18n="of">of</span>
+          <span id="weeklyTarget">300</span>
+          <span data-i18n="minutesThisWeek">minutes this week</span>
+        </p>
+      </article>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" role="tablist" aria-label="Main">
+    <button type="button" class="nav-item is-active" id="tab-subjects" role="tab" aria-selected="true" data-tab="subjects">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C7.5 3.5 10.5 3.5 14 5.5v13c-3.5-2-6.5-2-10 0v-13zM20 5.5c-3.5-2-6.5-2-10 0v13c3.5-2 6.5-2 10 0v-13z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span data-i18n="subjects">Subjects</span>
+    </button>
+    <button type="button" class="nav-item" id="tab-timer" role="tab" aria-selected="false" data-tab="timer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 9v4l2.5 1.5M9 3h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span data-i18n="timer">Timer</span>
+    </button>
+    <button type="button" class="nav-item" id="tab-goals" role="tab" aria-selected="false" data-tab="goals">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+      <span data-i18n="goals">Goals</span>
+    </button>
+  </nav>
+
+  <!-- Modal: Subject form -->
+  <dialog id="subjectModal" class="modal">
+    <form method="dialog" id="subjectForm" class="modal-sheet">
+      <h2 id="subjectModalTitle" data-i18n="addSubject">Add subject</h2>
+      <label class="field">
+        <span data-i18n="subjectName">Subject name</span>
+        <input type="text" id="subjectName" class="input" required maxlength="80" autocomplete="off" />
+      </label>
+      <label class="field">
+        <span data-i18n="color">Color</span>
+        <input type="color" id="subjectColor" class="input-color" value="#0F766E" />
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="btnCancelSubject" data-i18n="cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" data-i18n="save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Lesson form -->
+  <dialog id="lessonModal" class="modal">
+    <form method="dialog" id="lessonForm" class="modal-sheet">
+      <h2 data-i18n="addLesson">Add lesson</h2>
+      <label class="field">
+        <span data-i18n="lessonTitle">Lesson / topic</span>
+        <input type="text" id="lessonTitle" class="input" required maxlength="120" autocomplete="off" />
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="btnCancelLesson" data-i18n="cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" data-i18n="save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
